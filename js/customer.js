@@ -37,7 +37,7 @@
     needReg: "Register to see your history|ඉතිහාසය බැලීමට ලියාපදිංචි වන්න|வரலாற்றைக் காண பதிவு செய்யுங்கள்", orders: "orders|ඇණවුම්|ஆர்டர்கள்",
     copied: "Link copied|සබැඳිය පිටපත් කළා|இணைப்பு நகலெடுக்கப்பட்டது", close: "Close|වසන්න|மூடு", was: "was|කලින්|முன்பு",
   };
-  const A = { shop: { name: "Shop", logo: "", cur: "Rs.", offer: "" }, items: [], offers: [], off: {}, orders: [], bills: [], cart: ls.get("c_cart", []),
+  const A = { shop: { name: "Brand Root", tag: "Premium", logo: "", cur: "Rs.", offer: "" }, items: [], offers: [], off: {}, orders: [], bills: [], cart: ls.get("c_cart", []),
     lang: +ls.get("c_lang", 0) || 0, theme: ls.get("c_theme", ""), prof: ls.get("c_prof", null), cat: "", q: "", of: 0, sheet: null, view: "", pay: "cod",
     addr: ls.get("c_addr", ""), nm: "", ph: "", inst: null, noInst: ls.get("c_noinst", 0) > Date.now() - 3 * 864e5, sw: null };
   const t = k => { const a = (L[k] || k).split("|"); return a[A.lang] || a[0]; };
@@ -86,7 +86,7 @@
     stk.forEach(r => { const it = M[r.item_id]; if (it) it.v.push({ sku: r.sku, size: r.size, color: r.color, qty: r.qty }); });
     A.items = Object.values(M).filter(i => i.v.length).sort((a, b) => a.no - b.no);
     const s = sh.data || {};
-    A.shop = { name: s.name || "Shop", logo: s.logo || "", cur: s.cur || "Rs.", offer: s.offer || "" };
+    A.shop = { name: (s.name && s.name != "My Clothing Shop") ? s.name : "Brand Root", tag: s.tag == null ? "Premium" : s.tag, logo: s.logo || "", cur: s.cur || "Rs.", offer: s.offer || "" };
     A.offers = (of.data || []).map(o => ({ ...o, items: (o.items || []).filter(i => item(i.id)) })).filter(o => o.items.length);
     A.off = {}; A.offers.forEach(o => o.items.forEach(i => { if (A.off[i.id] == null || +i.offer < A.off[i.id]) A.off[i.id] = +i.offer; }));
     A.cart = A.cart.filter(l => find(l.sku)); saveCart();
@@ -168,7 +168,7 @@ ${A.pay != "shop" ? `<input id="ad" placeholder="${t("addr")}" value="${esc(A.ad
     const y = window.scrollY, sl = $("sl"), pl = $("pl"), sh = $("sh"), sx = sl ? sl.scrollLeft : 0, px = pl ? pl.scrollLeft : 0, sy = sh ? sh.scrollTop : 0;
     const cats = [...new Set(A.items.map(i => i.cat || "Other"))], n = cartN(), dark = d.dataset.theme == "dark" || (!d.dataset.theme && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
     const of = A.of ? A.offers.find(o => o.id == A.of) : null;
-    $("app").innerHTML = `<header><div class="wrap"><div class="brand">${A.shop.logo ? `<img src="${A.shop.logo}" alt="">` : "👕"}<span>${esc(A.shop.name)}</span></div>
+    $("app").innerHTML = `<header><div class="wrap"><div class="brand"><span class="mk"><img src="${A.shop.logo || "icons/brand-mark.svg"}" alt=""></span><span class="nm2">${esc(A.shop.name)}${A.shop.tag ? `<small>${esc(A.shop.tag)}</small>` : ""}</span></div>
 <select onchange="CA.lang(this.value)" aria-label="Language">${["English", "සිංහල", "தமிழ்"].map((x, i) => `<option value="${i}"${A.lang == i ? " selected" : ""}>${x}</option>`).join("")}</select>
 <button onclick="CA.theme()" aria-label="Theme">${dark ? "☀️" : "🌙"}</button><button onclick="CA.view('profile')" aria-label="${t("profile")}">👤</button></div></header>
 <div class="wrap">${banner()}${A.shop.offer ? `<div class="bn"><b>📣 ${esc(A.shop.offer)}</b></div>` : ""}${slider()}

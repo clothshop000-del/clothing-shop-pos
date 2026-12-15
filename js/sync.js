@@ -93,6 +93,10 @@
     const [st0, it, va, sa, rf, cn, cu, rg, qo, ofr, onn, lj] = await Promise.all(["settings", "items", "variants", "sales", "refunds", "credit_notes", "customers", "qr_registrations", "qr_orders", "offers", "offer_notes", "label_jobs"].map(all));
     const d = (st0[0] || {}).data || {};
     if (d.shop) S.shop = { ...S.shop, ...d.shop };
+    if (S.shop.name == "My Clothing Shop") S.shop.name = "Brand Root";                                   // old demo defaults -> Brand Root
+    if (S.shop.phone == "0771234567") S.shop.phone = "070 40 7777 2 / 077 919 999 3";
+    if (S.shop.addr == "No. 1, Main Street, Anuradhapura") S.shop.addr = "";
+    if (S.shop.tag === undefined) S.shop.tag = "Premium";
     if (d.users && d.users.length) S.users = d.users;
     if (d.low !== undefined) S.low = d.low;
     S.cats = d.cats || []; S.brands = d.brands || {};
@@ -143,7 +147,7 @@
   }
 
   // ---- screens ---------------------------------------------------------------------
-  const box = h => { $("app").innerHTML = `<div class="ov"><div class="md">${h}</div></div>`; };
+  const box = h => { $("app").innerHTML = `<div class="ov"><div class="md"><div style="margin-bottom:14px">${lockup()}</div>${h}</div></div>`; };
   const devName = () => { const u = navigator.userAgent, os = /Windows/.test(u) ? "Windows" : /Android/.test(u) ? "Android" : /iPhone|iPad/.test(u) ? "iPhone/iPad" : /Mac/.test(u) ? "Mac" : "Device", br = /Edg\//.test(u) ? "Edge" : /Chrome\//.test(u) ? "Chrome" : /Firefox\//.test(u) ? "Firefox" : /Safari\//.test(u) ? "Safari" : "Browser"; return br + " on " + os; };
   let amode = "in", waitT = 0;
   SB.mode = m => { amode = m; authUI(); };

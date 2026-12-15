@@ -3,6 +3,16 @@
 --  Customer app: public offers slider + purchase history in the profile.
 -- =====================================================================
 
+-- shop name / logo / offer / tagline for the customer app
+create or replace view public_shop as
+select data->'shop'->>'name'  as name,
+       data->'shop'->>'logo'  as logo,
+       data->'shop'->>'offer' as offer,
+       data->'shop'->>'cur'   as cur,
+       data->'shop'->>'tag'   as tag
+from settings where id = 1;
+grant select on public_shop to anon, authenticated;
+
 -- every offer with its (visible) items, real price and offer price -> offers slider
 create or replace function public_offers() returns jsonb
 language sql stable security definer set search_path = public as $$

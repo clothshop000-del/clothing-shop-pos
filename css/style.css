@@ -1,6 +1,6 @@
-:root{--bg:#eef1f4;--cd:#fff;--tx:#17202a;--mu:#667085;--ac:#0b6b5f;--ac2:#fff;--bd:#d9dee5;--wn:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1418;--cd:#182027;--tx:#e8edf2;--mu:#93a1b0;--ac:#3fd0b8;--ac2:#08211d;--bd:#2a3540;--wn:#ff8a7a}}
-:root[data-theme="dark"]{--bg:#0f1418;--cd:#182027;--tx:#e8edf2;--mu:#93a1b0;--ac:#3fd0b8;--ac2:#08211d;--bd:#2a3540;--wn:#ff8a7a}
+:root{--bg:#f3f1ee;--cd:#fff;--tx:#1f1d1e;--mu:#6d6769;--ac:#28262a;--ac2:#fff;--bd:#e0dcd7;--wn:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131112;--cd:#1d1a1b;--tx:#f1ede6;--mu:#a39d98;--ac:#f1ede6;--ac2:#1b1819;--bd:#322e2f;--wn:#ff8a7a}}
+:root[data-theme="dark"]{--bg:#131112;--cd:#1d1a1b;--tx:#f1ede6;--mu:#a39d98;--ac:#f1ede6;--ac2:#1b1819;--bd:#322e2f;--wn:#ff8a7a}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--tx);font:15px/1.45 "Noto Sans","Noto Sans Sinhala","Noto Sans Tamil",system-ui,sans-serif}
 #W{display:flex;min-height:100vh}
@@ -77,3 +77,11 @@ img,svg{max-width:100%}
 }
 @media(pointer:coarse){button,select{min-height:40px}.ch{min-height:36px}}
 @media print{#cbar,#sb,.tb{display:none!important}}
+
+/* ===== Brand Root logo lock-up ===== */
+.lk{display:flex;flex-direction:column;align-items:center;gap:6px;background:#28262a;color:#f3efe9;border:1px solid #3a3637;border-radius:14px;padding:14px 12px 12px;width:100%;max-width:230px}
+.lk img{height:64px;width:auto;max-width:80%}
+.lk .wm{font:400 21px/1.1 "Oranienbaum","Playfair Display",Georgia,serif;letter-spacing:.07em;text-transform:uppercase;text-align:center}
+.lk .pm{font:600 9px/1 system-ui,sans-serif;letter-spacing:.55em;margin-left:.55em;text-transform:uppercase;opacity:.92}
+.md .lk{margin:0 auto}
+@media(max-width:820px){#sb .lk{display:none}}

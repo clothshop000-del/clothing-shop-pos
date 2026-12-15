@@ -1,4 +1,4 @@
-# 👕 Clothing Shop POS — Supabase + GitHub + Cloudflare Pages
+# 👕 Brand Root Premium POS — Supabase + GitHub + Cloudflare Pages
 
 මේ project එකේ තියෙන්නේ:
 
@@ -272,3 +272,18 @@ GitHub එකේ file එක edit කරලා **Commit** කළාම Cloudflar
 > - Customer app එකේ **photos database එකේම** තියෙනවා (resize කරලා). Items 100කට වඩා photos එක්ක තියෙනවා නම් මුල් load එක ටිකක් සෙමින් වෙන්න පුළුවන්. ඒ වෙලාවට Supabase **Storage** එකට මාරු කරන්න වෙනවා.
 > - **Background push** (app එක සම්පූර්ණයෙන් වසලා තිබුණත් එන notification) සඳහා server එකක් (Supabase Edge Function + Web Push keys) ඕන. දැන් notifications එන්නේ app එක open / background එකේ තියෙන අතරතුර.
 > - Install වෙන app එකේ **නම "Clothing Shop"** (manifest එකේ). ඔයාගේ shop නම ඒකට දාන්න `manifest.webmanifest` එකේ `name` සහ `short_name` වෙනස් කරන්න. Icon එකත් `icons/` එකේ ඔයාගේ logo එකෙන් මාරු කරන්න පුළුවන් (192 සහ 512 PNG).
+
+
+---
+
+## 🆕 Update 5 — Brand Root Premium logo, name සහ colours
+
+ඔයාගේ sign board එකෙන් **BR logo**, **BRAND ROOT / Premium** නම සහ **charcoal + cream** වර්ණ POS සහ Customer app දෙකටම ඇතුළත් කළා.
+
+- **Logo built-in:** Settings එකට ගිහින් logo එක upload කරන්න ඕන **නැහැ**. Sidebar, sign-in, bill / refund bill එක (print වෙද්දී කළු logo එක), Settings, Customer app header, install icon (QR/phone home screen) හැම තැනම `BR` logo එක ඉබේම පෙනෙනවා. දුරකථන අංක (`070 40 7777 2 / 077 919 999 3`) bill එකේ print වෙනවා.
+- **වර්ණ:** Light mode = warm off-white + charcoal බොත්තම්. **Dark mode** = charcoal පසුබිම + cream බොත්තම්. (Dark / Light බොත්තම උඩ දකුණේ.)
+- **Settings:** නම (`Brand Root`) සහ **Tagline** (`Premium`) වෙනස් කරන්න පුළුවන්. "Own logo (optional)" කියන්නේ ඔයා ඉල්ලුවොත් විතරයි; දැම්මොත් **"Use the built-in Brand Root logo"** බොත්තමෙන් ආපහු අරන් එන්න පුළුවන්.
+- **Logo files:** `icons/brand-mark.svg` (තද පසුබිමට, cream) සහ `icons/brand-mark-dark.svg` (සුදු කඩදාසියට / bill වලට, charcoal). Icons: `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`.
+
+> ⚠️ **මේ logo එක හැදුවේ ඔයා එවපු sign board **photo** එකෙන් trace කරලා.** ඒ නිසා හැඩය ගොඩක් සමානයි, ඒත් කෙළවර පොඩ්ඩක් අසමානයි (photo එකේ ගුණාත්මකභාවය නිසා). ඔයාට **සැබෑ logo file එක** (SVG / PNG) තියෙනවා නම් `icons/brand-mark.svg` සහ `icons/brand-mark-dark.svg` ඒ file වලින් replace කරන්න, ඒ හැම තැනම ඉබේම වෙනස් වෙනවා. තද පසුබිමට cream/සුදු එකක්, bill වලට charcoal/කළු එකක් ඕන.
+> **"BRAND ROOT" අකුරු** logo file එකේ නැහැ, ඒවා මෙහෙයුම් පද්ධතියේ ඇති ලස්සන serif font එකකින් (Oranienbaum) ලියන්නේ. ඔයාගේ sign එකේ font එකටම හරියටම සමාන නැහැ.
