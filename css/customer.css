@@ -68,3 +68,20 @@ header button{padding:6px 10px;min-height:40px}
 .brand .mk img{height:26px;width:auto;border-radius:0;object-fit:contain}
 .brand .nm2{display:flex;flex-direction:column;line-height:1.1;font-family:"Oranienbaum","Playfair Display",Georgia,serif;font-weight:400;font-size:19px;letter-spacing:.06em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brand .nm2 small{font:600 8px/1 system-ui,sans-serif;letter-spacing:.55em;opacity:.7;margin-top:3px}
+
+/* ===== fit every phone: nothing wider / taller than the screen ===== */
+html,body{max-width:100%;overflow-x:hidden}
+.wrap{padding-left:12px;padding-right:12px}
+header .wrap{gap:6px;min-height:56px}
+.brand{gap:8px}.brand .nm2{font-size:17px}
+header select{max-width:96px;font-size:14px;padding:4px 6px;min-height:38px}
+header button{padding:4px 8px;min-width:40px;min-height:38px}
+.bn b{min-width:0}
+.sd{flex:0 0 88%;min-height:150px}
+.grid{gap:10px}
+.card .in{padding:8px 10px 10px}.card .nm{font-size:14px}
+.sheet{max-height:88vh;max-height:88dvh}
+.hero{aspect-ratio:1/1;max-height:38vh;max-height:38dvh}
+.fab{padding:12px 14px;font-size:14px}
+.row>span,.ln>div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:380px){.brand .nm2 small{display:none}.grid{gap:8px}.ch{padding:7px 12px}.sheet{padding-left:12px;padding-right:12px}}

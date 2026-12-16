@@ -17,6 +17,19 @@
   const SB = { c, ready: false }; window.SB = SB;
   const iso = x => new Date(x || Date.now()).toISOString(), ms = x => (x ? +new Date(x) : 0);
   const sig = r => JSON.stringify(r);
+  let qcache = {}, svT = 0;
+  const isNet = e => !navigator.onLine || /fetch|network|load failed|offline/i.test(String((e && e.message) || e));
+  // ---- local database (IndexedDB) so the POS keeps working without internet ----------
+  const idb = (() => {
+    const open = () => new Promise((res, rej) => { if (!window.indexedDB) return rej(new Error("no idb")); const r = indexedDB.open("brandroot-pos", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction("kv", mode), q = fn(t.objectStore("kv")); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
+    return {
+      get: async k => { try { return await tx("readonly", s => s.get(k)); } catch (e) { try { return JSON.parse(localStorage.getItem("idb_" + k)); } catch (e2) { return null; } } },
+      set: async (k, v) => { try { await tx("readwrite", s => (v == null ? s.delete(k) : s.put(v, k))); } catch (e) { try { if (v == null) localStorage.removeItem("idb_" + k); else localStorage.setItem("idb_" + k, JSON.stringify(v)); } catch (e2) {} } },
+    };
+  })();
+  SB.idb = idb;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   let lastFlush = 0, cache = {}, timer = 0, busy = false, dirty = false, again = false, moff = [], rtOn = false;
 
   // small status badge (bottom-left)
@@ -43,9 +56,37 @@
   };
   const ORDER = ["settings", "items", "variants", "sales", "refunds", "credit_notes", "customers", "qr_registrations", "qr_orders", "offers", "offer_notes", "label_jobs"];
   const idf = (t, r) => (TB[t].id ? TB[t].id(r) : r[TB[t].k]);
-  const snapT = t => { const o = {}; TB[t].rows().forEach(r => { o[idf(t, r)] = sig(r); }); cache[t] = o; };
+  const snapT = t => { const o = {}; TB[t].rows().forEach(r => { o[idf(t, r)] = sig(r); }); cache[t] = o; if (t == "variants") { qcache = {}; TB.variants.rows().forEach(r => { qcache[r.sku] = r.qty; }); } };
 
+  async function syncVariants() {
+    const d = TB.variants, rows = d.rows(), cur = {}, old = cache.variants || {};
+    rows.forEach(r => { cur[r.sku] = sig(r); });
+    const fresh = rows.filter(r => !(r.sku in old));
+    for (let i = 0; i < fresh.length; i += 200) { const { error } = await c.from("variants").upsert(fresh.slice(i, i + 200), { onConflict: "sku" }); if (error) throw error; fresh.slice(i, i + 200).forEach(r => { qcache[r.sku] = r.qty; }); }
+    for (const r of rows) {
+      if (!(r.sku in old) || qcache[r.sku] === undefined || r.qty === qcache[r.sku]) continue;
+      const { error } = await c.rpc("adjust_stock", { p_sku: r.sku, p_delta: r.qty - qcache[r.sku] });
+      if (error) throw error; qcache[r.sku] = r.qty;
+    }
+    const gone = Object.keys(old).filter(k => !(k in cur));
+    for (let i = 0; i < gone.length; i += 100) { const { error } = await c.from("variants").delete().in("sku", gone.slice(i, i + 100)); if (error) throw error; }
+    cache.variants = cur;
+  }
+  // two devices may have used the same bill number: renumber ours instead of overwriting theirs
+  async function fixSaleIds() {
+    const known = cache.sales || {}, fresh = S.sales.filter(s => s.id > 0 && !(String(s.id) in known));
+    if (!fresh.length) return;
+    const { data, error } = await c.from("sales").select("id").in("id", fresh.map(s => s.id)); if (error) throw error;
+    if (!data.length) return;
+    const taken = new Set(data.map(r => r.id)), { data: mx } = await c.from("sales").select("id").order("id", { ascending: false }).limit(1);
+    let next = Math.max(mx && mx[0] ? mx[0].id : 1000, ...S.sales.map(s => s.id)) + 1;
+    fresh.filter(s => taken.has(s.id)).forEach(s => {
+      const old = s.id; s.id = next++; (s.refs || []).forEach(r => { r.bill = s.id; }); S.orders.forEach(o => { if (o.sale_id == old) o.sale_id = s.id; });
+      T("⚠ Bill #" + old + " was already used on another device → renumbered #" + s.id);
+    });
+  }
   async function sync(t) {
+    if (t == "variants") return syncVariants();
     const d = TB[t], rows = d.rows(), cur = {}, old = cache[t] || {};
     rows.forEach(r => { cur[idf(t, r)] = sig(r); });
     const up = rows.filter(r => old[idf(t, r)] !== cur[idf(t, r)]);
@@ -64,14 +105,26 @@
   }
   async function flush() {
     if (busy) { timer = setTimeout(flush, 800); return; }
+    if (!navigator.onLine || SB.offline) { dirty = true; saveLocal(); st("📴 Offline — saved on this device, will sync when the internet is back"); return; }
     busy = true; dirty = false; st("Saving…");
-    try { for (const t of ORDER) await sync(t); lastFlush = Date.now(); st("✓ Saved " + new Date().toLocaleTimeString()); }
-    catch (e) { console.error(e); dirty = true; st("⚠ Not saved: " + (e.message || e)); timer = setTimeout(flush, 6000); }
+    try { await fixSaleIds(); for (const t of ORDER) await sync(t); lastFlush = Date.now(); st("✓ Saved " + new Date().toLocaleTimeString()); saveLocal(); }
+    catch (e) { console.error(e); dirty = true; saveLocal(); st(isNet(e) ? "📴 No connection — saved on this device, will retry" : "⚠ Not saved: " + (e.message || e)); timer = setTimeout(flush, isNet(e) ? 15000 : 6000); }
     busy = false;
     if (again && !dirty) { again = false; pullQ(); }
   }
-  SB.push = () => { if (!SB.ready) return; dirty = true; clearTimeout(timer); timer = setTimeout(flush, 1000); };
-  addEventListener("pagehide", () => { if (dirty && SB.ready) flush(); });
+  const pack = () => ({ v: 1, ts: Date.now(), dirty, staff: SB.staff, cache, qcache, data: { items: S.items, sales: S.sales, cnotes: S.cnotes, cust: S.cust, regs: S.regs, orders: S.orders, offers: S.offers, notes: S.notes, shop: S.shop, users: S.users, low: S.low, cats: S.cats, brands: S.brands, ls } });
+  function saveLocal() { clearTimeout(svT); svT = setTimeout(() => { idb.set("state", pack()); }, 350); }
+  function applyLocal(l) {
+    const d = l.data;
+    Object.assign(S, { items: d.items || [], sales: d.sales || [], cnotes: d.cnotes || [], cust: d.cust || [], regs: d.regs || [], orders: d.orders || [], offers: d.offers || [], notes: d.notes || [], shop: { ...S.shop, ...(d.shop || {}) }, low: d.low == null ? S.low : d.low, cats: d.cats || [], brands: d.brands || {} });
+    if (d.users) S.users = d.users; ls = d.ls || {}; cache = l.cache || {}; qcache = l.qcache || {};
+  }
+  SB.push = () => { if (!SB.ready) return; dirty = true; saveLocal(); clearTimeout(timer); timer = setTimeout(flush, 1000); };
+  addEventListener("online", () => { if (SB.offline) setTimeout(() => location.reload(), 1200); else if (SB.ready) SB.push(); });
+  addEventListener("offline", () => st("📴 Offline — you can keep selling, everything is saved on this device"));
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); SB.inst = e; if (SB.ready) R(); });
+  SB.install = async () => { if (!SB.inst) return; SB.inst.prompt(); try { await SB.inst.userChoice; } catch (e) {} SB.inst = null; R(); };
+  addEventListener("pagehide", () => { if (SB.ready) { idb.set("state", pack()); if (dirty) flush(); } });
 
   // ---- load everything from the database ------------------------------------------
   const all = async t => {
@@ -112,7 +165,8 @@
     mapQ(qo, rg, onn);
     ls = Object.fromEntries(lj.map(r => [r.sku, r.copies]));
     ORDER.forEach(snapT);
-    if (!st0.length) delete cache.settings;       // first run: write defaults
+    if (!st0.length) delete cache.settings;
+    saveLocal();       // first run: write defaults
   }
   // refresh from the database (other devices' bills, orders, stock ...) without losing what the user is typing
   const sigAll = () => ORDER.map(t => JSON.stringify(cache[t] || {})).join("|");
@@ -169,7 +223,7 @@
     }
     gate();
   };
-  SB.out = async () => { clearTimeout(waitT); await c.auth.signOut(); location.reload(); };
+  SB.out = async () => { if (dirty && !confirm("Some changes are not saved to the cloud yet. Sign out anyway?")) return; clearTimeout(waitT); if (!dirty) await idb.set("state", null); try { await c.auth.signOut(); } catch (e) {} location.reload(); };
   // after sign in: has the admin approved THIS device?
   async function gate() {
     clearTimeout(waitT);
@@ -177,6 +231,7 @@
     if (!user) { authUI(); return; }
     const md = user.user_metadata || {};
     const { data, error } = await c.rpc("request_access", { p_name: md.name || user.email, p_device_id: DEVID, p_label: devName(), p_username: md.username || "" });
+    if (error && isNet(error)) { await offlineStart(await idb.get("state")); return; }
     if (error) { box(`<h3 class="wn">Cannot check access</h3><p>${esc(error.message)}</p><p><small>Did you run supabase/update-3.sql ?</small></p><button onclick="SB.boot()">Retry</button> <button onclick="SB.out()">Sign out</button>`); return; }
     SB.staff = data;
     if (data.status == "approved") { await start(); return; }
@@ -211,11 +266,30 @@ ${s.role == "A" ? `<small style="color:var(--mu)">Admin can open every page.</sm
     if (!data || data.status != "approved" || data.role != SB.staff.role || JSON.stringify(data.tabs || null) != JSON.stringify(SB.staff.tabs || null)) location.reload();
   }
 
+  function setupUser() {
+    U = { n: SB.staff.name || SB.staff.email, r: SB.staff.role, pin: "" };
+    if (SB.staff.role != "A" && SB.staff.tabs && SB.staff.tabs.length) ACC[SB.staff.role] = SB.staff.tabs.filter(x => x != "set");
+  }
+  async function offlineStart(loc) {
+    if (!loc || !loc.staff || !loc.data) { box(`<h3 class="wn">📴 No internet</h3><p>Connect to the internet and sign in once, so this device can keep a copy of the shop data for offline use.</p><button onclick="location.reload()">Retry</button>`); return; }
+    applyLocal(loc); SB.staff = loc.staff; SB.offline = true; SB.ready = true; dirty = !!loc.dirty;
+    setupUser(); LU(); R(); st("📴 Offline — working on the copy saved on this device");
+  }
   async function start() {
     box("Loading…");
+    const loc = await idb.get("state");
+    if (loc && loc.dirty && loc.data && loc.staff && SB.staff && loc.staff.user_id == SB.staff.user_id) {       // unsynced offline work: push it BEFORE loading
+      applyLocal(loc); dirty = true; SB.ready = true;
+      await flush();
+      if (dirty) { SB.staff = loc.staff; await offlineStart({ ...loc, dirty: true }); return; }
+      SB.ready = false;
+    }
     try { await pull(); }
-    catch (e) { box(`<h3 class="wn">Cannot load data</h3><p>${esc(e.message || e)}</p><p><small>Did you run schema.sql, update-1.sql, update-2.sql and update-3.sql ?</small></p><button onclick="SB.boot()">Retry</button> <button onclick="SB.out()">Sign out</button>`); return; }
-    SB.ready = true; U = { n: SB.staff.name || SB.staff.email, r: SB.staff.role, pin: "" }; if (SB.staff.role != "A" && SB.staff.tabs && SB.staff.tabs.length) ACC[SB.staff.role] = SB.staff.tabs.filter(x => x != "set"); LU(); R(); subscribe(); stRefresh();
+    catch (e) {
+      if (isNet(e)) { await offlineStart(loc); return; }
+      box(`<h3 class="wn">Cannot load data</h3><p>${esc(e.message || e)}</p><p><small>Did you run schema.sql and update-1 … update-5 ?</small></p><button onclick="SB.boot()">Retry</button> <button onclick="SB.out()">Sign out</button>`); return;
+    }
+    SB.ready = true; setupUser(); LU(); R(); subscribe(); stRefresh(); saveLocal();
     if (!cache.settings && SB.staff.role == "A") SB.push();
   }
 
@@ -223,8 +297,9 @@ ${s.role == "A" ? `<small style="color:var(--mu)">Admin can open every page.</sm
     try { Object.assign(S, JSON.parse(localStorage.getItem("pospref") || "{}")); } catch (e) {}
     if (!c) { box(`<h3>⚙️ Setup needed</h3><p>Open <b>config.js</b> and paste your Supabase <b>URL</b> and <b>anon key</b>.</p>`); return; }
     if (location.hash == "#menu") { location.replace(new URL("menu.html", location.href).href); return; }
-    const { data } = await c.auth.getSession();
-    if (!data.session) { authUI(); return; }
+    if (!navigator.onLine) { await offlineStart(await idb.get("state")); return; }
+    let sess = null; try { sess = (await c.auth.getSession()).data.session; } catch (e) {}
+    if (!sess) { authUI(); return; }
     await gate();
   };
   SB.boot();

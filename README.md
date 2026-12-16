@@ -7,6 +7,7 @@ clothing-shop-pos/
 ├─ index.html            ← POS (staff) page එක
 ├─ menu.html             ← 📱 Customer app (QR menu) — customers ට
 ├─ manifest.webmanifest  ← customer app එක phone එකට install කරන්න (PWA)
+├─ pos.webmanifest       ← POS (staff) app එක phone / computer එකට install කරන්න
 ├─ sw.js                 ← install / offline / notifications සඳහා service worker
 ├─ icons/                ← app icons
 ├─ css/style.css         ← POS පෙනුම (phone / tablet / desktop)
@@ -81,7 +82,9 @@ Server එකක් ඕන නැහැ. Hosting = **Cloudflare Pages** (free), 
 
 7. **තවත් එක්:** `supabase/update-4.sql` run කරන්න. (Customer app එකේ **offers slider** සහ **purchase history** සඳහා.)
 
-> අනුපිළිවෙල: **schema.sql → update-1 → update-2 → update-3 → update-4**. කලින් ඒවා run කරලා තියෙනවා නම් අලුත් එක / ඒවා විතරක් run කරන්න.
+8. **තවත් එක්:** `supabase/update-5.sql` run කරන්න. (Offline / devices කිහිපයක් අතර **stock නිවැරදිව එකතු/අඩු වීම** සඳහා.)
+
+> අනුපිළිවෙල: **schema.sql → update-1 → update-2 → update-3 → update-4 → update-5**. කලින් ඒවා run කරලා තියෙනවා නම් අලුත් එක / ඒවා විතරක් run කරන්න.
 
 මේකෙන් හැදෙන tables:
 
@@ -287,3 +290,40 @@ GitHub එකේ file එක edit කරලා **Commit** කළාම Cloudflar
 
 > ⚠️ **මේ logo එක හැදුවේ ඔයා එවපු sign board **photo** එකෙන් trace කරලා.** ඒ නිසා හැඩය ගොඩක් සමානයි, ඒත් කෙළවර පොඩ්ඩක් අසමානයි (photo එකේ ගුණාත්මකභාවය නිසා). ඔයාට **සැබෑ logo file එක** (SVG / PNG) තියෙනවා නම් `icons/brand-mark.svg` සහ `icons/brand-mark-dark.svg` ඒ file වලින් replace කරන්න, ඒ හැම තැනම ඉබේම වෙනස් වෙනවා. තද පසුබිමට cream/සුදු එකක්, bill වලට charcoal/කළු එකක් ඕන.
 > **"BRAND ROOT" අකුරු** logo file එකේ නැහැ, ඒවා මෙහෙයුම් පද්ධතියේ ඇති ලස්සන serif font එකකින් (Oranienbaum) ලියන්නේ. ඔයාගේ sign එකේ font එකටම හරියටම සමාන නැහැ.
+
+
+---
+
+## 🆕 Update 6 — Offline, app එකක් විදියට install, manual refund, bug fixes
+
+### 📴 Internet නැතුව වැඩ කරන්න (POS)
+- **එක් වතාවක්** internet එක්ක sign in වෙලා POS එක open කරන්න (එතකොට app files සහ ඔයාගේ දත්ත **device එකේම** සුරැකෙනවා).
+- ඊට පස්සේ **internet නැතුවත්** POS එක open වෙනවා, **බිල් කරන්න, refund කරන්න, stock බලන්න** පුළුවන්. වම් පහළ "📴 Offline — saved on this device" කියලා පෙනෙනවා.
+- **Internet ආපහු ආවම** ඔයා කරපු හැම දෙයක්ම **ඉබේම cloud එකට යනවා** (පිටුව ඉබේම refresh වෙනවා). Browser එක වසලා තිබුණත් ඒවා device එකේ සුරක්ෂිතයි, ඊළඟ වතාවේ internet එක්ක open කරද්දී මුලින්ම ඒවා යවනවා, පස්සේ අලුත් දත්ත ගන්නවා.
+- **Devices දෙකක් එකවර offline** වෙලා එකම බිල් අංකයක් (උදා: #1005) පාවිච්චි කළොත්, sync වෙද්දී දෙවැන්නාගේ බිල ඊළඟ අංකයට (#1006) ස්වයංක්‍රීයව මාරු වෙනවා (කිසිවක් overwrite වෙන්නේ නැහැ, පණිවිඩයක් පෙන්නනවා). ඒ බිල කඩදාසියේ print කරලා නම්, අංකය වෙනස් වුණාම Orders tab එකෙන් නැවත print කරන්න.
+- **Stock** දැන් "ගණන වෙනස් කිරීමෙන්" sync වෙනවා (අගයක් overwrite කරනවා නෙවෙයි), ඒ නිසා devices කිහිපයක් එකම item එක විකුණුවත්, offline තිබ්බත්, විකුණපු ගණන් නැති වෙන්නේ නැහැ.
+- ⛔ **Offline වෙලාවේ නොවෙන දේ:** QR orders ලැබීම / යැවීම, අලුත් devices approve කිරීම, WhatsApp යැවීම, අලුත් device එකක පළමු sign in. (මේවාට internet ඕන.)
+- **Sign out** කරද්දී unsynced දේ තියෙනවා නම් අනතුරු ඇඟවීමක් එනවා.
+
+### 📲 Phone එකට app එකක් විදියට install කරන්න
+- **POS (staff):** POS site එක phone එකේ Chrome වලින් open කරලා, උඩ **"📲 Install"** බොත්තම ඔබන්න (නැත්නම් Chrome menu ⋮ → **Install app / Add to Home screen**). iPhone: Safari → Share → **Add to Home Screen**.
+- **Customer app:** `menu.html` (QR එකෙන් එන page එක) එකම විදියට.
+- **Home screen එකේ icon එක** = ඔයාගේ **BR logo (charcoal පසුබිම)**. (කලින් install කරලා තිබුණා නම් පරණ icon එක ඉන්න පුළුවන්: ඒ app එක **uninstall කරලා ආයෙත් install** කරන්න.)
+- Phone එකේ POS එකේ උඩ bar එකේ **logo එකයි නමයි** පෙනෙනවා.
+
+### ✍️ Manual refund (bill එක නැතුව)
+**Refunds** tab → **"✍️ Manual refund (no bill)"**:
+1. **Barcode scan කරන්න** (scanner එකෙන්) හෝ item එක **search** කරන්න.
+2. ගණන සහ **refund මිල** දාන්න.
+3. Item එක යන තැන (**Normal stock** / **Sale items**), refund විදිය (**Cash** / **Credit note**) තෝරන්න.
+4. **Confirm refund & print**.
+Orders tab එකේ ඒක **R…** අංකයක් සහිත negative බිලක් විදියට පෙනෙනවා, sales / profit එකෙන් අඩු වෙනවා, Dashboard එකේ "Refunded items" එකේ **"Manual"** ලෙස පෙනෙනවා. (බිල එක්ක refund කරන්න පරණ විදියම, scanner එකෙන් item එක scan කරලත් බිල හොයාගන්න පුළුවන්.)
+
+### 🐞 හදපු bugs
+- **එකම වෙලාවේ devices දෙකක් එකම බිල් අංකය** හැදුවොත් එකක් නැති වෙනවා → නිවැරදි කළා (renumber).
+- **Devices කිහිපයක් එකම item විකුණද්දී stock ගණන් නැති වීම** → නිවැරදි කළා (delta sync).
+- **Manual refund බිල්** නිසා බිල් අංක පිළිවෙල අවුල් වීම → බිල් අංකය දැන් "ලොකුම අංකයට +1".
+- **Customer app phone එකේ තිරයෙන් එළියට යාම** → header, slider, grid, sheets, අකුරු ප්‍රමාණය phone එකට ගැළපෙන විදියට පොඩි කළා (360px පළල තිරයක් දක්වා).
+- Customer app **internet නැති වෙලාවේ** අන්තිමට බැලූ menu එක පෙන්නනවා ("📴 offline" රතු bar එකක් සමඟ); order කරන්න internet ඕන බව පෙන්නනවා.
+
+> **ඔයා දැනගන්න ඕන:** App files ඉබේම update වෙන්නේ internet එක්ක open කරපු පසු. අලුත් version එකක් deploy කළාම phone එකේ app එක **එක පාරක් internet එක්ක open කරලා වසලා ආයෙත් open** කරන්න.

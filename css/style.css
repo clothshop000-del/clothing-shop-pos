@@ -85,3 +85,15 @@ img,svg{max-width:100%}
 .lk .pm{font:600 9px/1 system-ui,sans-serif;letter-spacing:.55em;margin-left:.55em;text-transform:uppercase;opacity:.92}
 .md .lk{margin:0 auto}
 @media(max-width:820px){#sb .lk{display:none}}
+
+/* ===== phone header: logo visible, nothing sticks out of the screen ===== */
+.tbl{display:none;align-items:center;gap:8px;min-width:0}
+.tbl img{height:30px;width:30px;padding:4px;object-fit:contain;background:#28262a;border-radius:8px;flex:none}
+.tbl b{font:400 15px/1 "Oranienbaum","Playfair Display",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:820px){
+  html,body{max-width:100%;overflow-x:hidden}
+  .tbl{display:flex;margin-right:auto}
+  #clk{display:none}
+  .tb button,.tb select{max-width:46vw}
+}
+@media(min-width:821px){.tbl{display:none}}

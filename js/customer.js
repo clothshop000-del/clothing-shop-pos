@@ -17,6 +17,7 @@
 
   // English | සිංහල | தமிழ்
   const L = {
+    offline: "You are offline — showing the saved menu|ඔබ අන්තර්ජාලයෙන් බැහැර — සුරකින ලද මෙනුව පෙන්වයි|இணையம் இல்லை — சேமித்த மெனு காட்டப்படுகிறது", offlineMsg: "Connect to the internet to place the order|ඇණවුම් කිරීමට අන්තර්ජාලයට සම්බන්ධ වන්න|ஆர்டர் செய்ய இணையத்துடன் இணைக்கவும்",
     search: "Search items|භාණ්ඩ සොයන්න|பொருட்களைத் தேடு", all: "All|සියල්ල|அனைத்தும்", offers: "Offers|දීමනා|சலுகைகள்",
     orderNow: "Order now|දැන් ඇණවුම් කරන්න|இப்போது ஆர்டர் செய்", size: "Size|ප්‍රමාණය|அளவு", colour: "Colour|වර්ණය|நிறம்",
     std: "Standard|සාමාන්‍ය|சாதாரண", add: "Add to cart|කරත්තයට දමන්න|கார்ட்டில் சேர்", cart: "Cart|කරත්තය|கார்ட்",
@@ -70,6 +71,12 @@
     } catch (e) {}
   };
 
+  // saved copy of the menu (IndexedDB) so the app still opens without internet
+  const idb = {
+    open: () => new Promise((res, rej) => { if (!window.indexedDB) return rej(new Error("no idb")); const r = indexedDB.open("brandroot-menu", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }),
+    async get(k) { try { const db = await this.open(); return await new Promise((res, rej) => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); } catch (e) { return ls.get("idb_" + k, null); } },
+    async set(k, v) { try { const db = await this.open(); await new Promise((res, rej) => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); } catch (e) { ls.set("idb_" + k, v); } },
+  };
   // ---- data ----------------------------------------------------------------------
   async function all(tb) {
     let o = [], f = 0;
@@ -79,7 +86,7 @@
       o = o.concat(data); if (data.length < 1000) return o; f += 1000;
     }
   }
-  async function load() {
+  async function loadNet() {
     const [its, stk, sh, of] = await Promise.all([all("public_items"), all("public_stock"), c.from("public_shop").select("*").maybeSingle(), c.rpc("public_offers")]);
     const M = {};
     its.forEach(r => { M[r.id] = { id: String(r.id), no: r.no, name: r.name, price: +r.price, cat: r.cat || "", br: r.brand || "", img: r.img || "", ci: r.ci || {}, v: [] }; });
@@ -91,6 +98,16 @@
     A.off = {}; A.offers.forEach(o => o.items.forEach(i => { if (A.off[i.id] == null || +i.offer < A.off[i.id]) A.off[i.id] = +i.offer; }));
     A.cart = A.cart.filter(l => find(l.sku)); saveCart();
     document.title = A.shop.name;
+  }
+  async function load() {
+    try {
+      await loadNet(); A.offline = false;
+      idb.set("menu", { items: A.items, offers: A.offers, shop: A.shop, off: A.off });
+    } catch (e) {
+      const saved = await idb.get("menu"); if (!saved) throw e;
+      Object.assign(A, { items: saved.items, offers: saved.offers, shop: saved.shop, off: saved.off, offline: true });
+      A.cart = A.cart.filter(l => find(l.sku)); document.title = A.shop.name;
+    }
   }
   async function loadStock() {      // light refresh: only the stock numbers
     const map = {}; (await all("public_stock")).forEach(r => { map[r.sku] = r.qty; });
@@ -171,7 +188,7 @@ ${A.pay != "shop" ? `<input id="ad" placeholder="${t("addr")}" value="${esc(A.ad
     $("app").innerHTML = `<header><div class="wrap"><div class="brand"><span class="mk"><img src="${A.shop.logo || "icons/brand-mark.svg"}" alt=""></span><span class="nm2">${esc(A.shop.name)}${A.shop.tag ? `<small>${esc(A.shop.tag)}</small>` : ""}</span></div>
 <select onchange="CA.lang(this.value)" aria-label="Language">${["English", "සිංහල", "தமிழ்"].map((x, i) => `<option value="${i}"${A.lang == i ? " selected" : ""}>${x}</option>`).join("")}</select>
 <button onclick="CA.theme()" aria-label="Theme">${dark ? "☀️" : "🌙"}</button><button onclick="CA.view('profile')" aria-label="${t("profile")}">👤</button></div></header>
-<div class="wrap">${banner()}${A.shop.offer ? `<div class="bn"><b>📣 ${esc(A.shop.offer)}</b></div>` : ""}${slider()}
+<div class="wrap">${A.offline ? `<div class="bn" style="background:var(--wn);color:#fff"><b>📴 ${t("offline")}</b></div>` : ""}${banner()}${A.shop.offer ? `<div class="bn"><b>📣 ${esc(A.shop.offer)}</b></div>` : ""}${slider()}
 <div class="search"><input id="q" type="search" placeholder="🔍 ${t("search")}" value="${esc(A.q)}" oninput="CA.q(this.value)"></div>
 <div class="pills" id="pl">${["", ...cats].map(x => `<button class="ch ${A.cat == x && !A.of ? "on" : ""}" onclick="CA.cat(${js(x)})">${x ? esc(x) : t("all")}</button>`).join("")}</div>
 ${of ? `<div class="bn"><b>🎁 ${esc(of.title)} · ${t("offerOnly")}</b><button onclick="CA.offer(0)">✕ ${t("clear")}</button></div>` : ""}
@@ -201,6 +218,7 @@ ${A.view ? `<div class="bg" onclick="CA.view('')"><div class="sheet" id="sh" onc
     f(k, v) { A[k] = v; if (k == "addr") ls.set("c_addr", v); },
     async place() {
       const phone = np(A.ph || (A.prof && A.prof.phone)), name = (A.nm || (A.prof && A.prof.name) || "").trim();
+      if (!navigator.onLine || A.offline) { toast(t("offlineMsg")); return; }
       if (!phone) { toast(t("phoneReq")); return; }
       if (A.pay != "shop" && !A.addr.trim()) { toast(t("addrReq")); return; }
       const lines = A.cart.map(l => { const f = find(l.sku); return f ? { sku: l.sku, n: f.it.name + (vlabel(f.v) ? " " + vlabel(f.v) : ""), qty: l.qty } : null; }).filter(Boolean);
@@ -231,6 +249,8 @@ ${A.view ? `<div class="bg" onclick="CA.view('')"><div class="sheet" id="sh" onc
 
   // ---- start -----------------------------------------------------------------------
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); A.inst = e; render(); });
+  window.addEventListener("online", () => { load().then(() => render()).catch(() => {}); });
+  window.addEventListener("offline", () => { A.offline = true; render(); });
   window.addEventListener("appinstalled", () => { A.inst = null; A.noInst = true; render(); });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(r => { A.sw = r; }).catch(() => {});
   (async () => {
