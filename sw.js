@@ -1,7 +1,7 @@
 // Brand Root service worker: installable apps + works without internet.
 //  - the app files are saved on the device and opened from there when offline
 //  - Supabase (database) calls are never cached here; the POS keeps its own offline database
-const V = "brandroot-v4";
+const V = "brandroot-v5";
 const SHELL = ["./", "index.html", "menu.html", "config.js", "css/style.css", "css/customer.css", "js/app.js", "js/sync.js", "js/customer.js",
   "manifest.webmanifest", "pos.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/brand-mark.svg", "icons/brand-mark-dark.svg"];
 const CDN = ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js",

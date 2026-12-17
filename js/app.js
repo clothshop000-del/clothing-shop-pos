@@ -1,3 +1,11 @@
+
+(function(){try{var d=document.documentElement,p=document.createElement("div");
+ p.style.cssText="position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";
+ document.body.appendChild(p);var cs=getComputedStyle(p),top=parseFloat(cs.paddingTop)||0,bot=parseFloat(cs.paddingBottom)||0;p.remove();
+ var app=(window.matchMedia&&matchMedia("(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)").matches)||navigator.standalone;
+ var full=Math.abs((screen.height||0)-window.innerHeight)<=3||Math.abs((screen.width||0)-window.innerWidth)<=3&&Math.abs((screen.height||0)-window.innerHeight)<=60;
+ if(app&&full&&/Android/i.test(navigator.userAgent)){if(!top)top=30;if(!bot)bot=48}
+ d.style.setProperty("--sat",top+"px");d.style.setProperty("--sab",bot+"px")}catch(e){}})();
 // English | සිංහල | தமிழ் (untranslated keys fall back to English)
 const L={Bank:"Bank Transfer|බැංකු හුවමාරුව|வங்கி பரிமாற்றம்",QR:"QR Pay|QR ගෙවීම|QR கட்டணம்",rf:"Refunds|ආපසු ගෙවීම්|பணம் திருப்பு",pos:"POS|විකුණුම් (POS)|விற்பனை",bl:"Orders|ඇණවුම්|ஆர்டர்கள்",cu:"Customers|පාරිභෝගිකයින්|வாடிக்கையாளர்கள்",dash:"Dashboard|උපකරණ පුවරුව|டாஷ்போர்டு",inv:"Inventory|තොග|இருப்பு",lab:"Barcode labels|බාර්කෝඩ් ලේබල්|பார்கோடு லேபிள்",qr:"QR Ordering|QR ඇණවුම්|QR ஆர்டர்",set:"Settings|සැකසුම්|அமைப்புகள்",
 scan:"Scan barcode or search|බාර්කෝඩ් ස්කෑන් / සොයන්න|பார்கோடு ஸ்கேன் / தேடு",empty:"No items yet|අයිතම නැත|பொருட்கள் இல்லை",total:"Total|මුළු මුදල|மொத்தம்",sub:"Subtotal|උප එකතුව|துணைத்தொகை",bdisc:"Bill discount|බිල් වට්ටම|பில் தள்ளுபடி",

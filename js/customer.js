@@ -1,6 +1,14 @@
 /* Customer app (menu.html) - works on phones, tablets and desktops.
    Browse by category, pick size -> colour, offers slider, cart, order (cash on delivery / bank transfer / shop visit),
    order status + notifications, profile with purchase history, dark mode, 3 languages, installable (PWA). */
+
+(function(){try{var d=document.documentElement,p=document.createElement("div");
+ p.style.cssText="position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";
+ document.body.appendChild(p);var cs=getComputedStyle(p),top=parseFloat(cs.paddingTop)||0,bot=parseFloat(cs.paddingBottom)||0;p.remove();
+ var app=(window.matchMedia&&matchMedia("(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)").matches)||navigator.standalone;
+ var full=Math.abs((screen.height||0)-window.innerHeight)<=3||Math.abs((screen.width||0)-window.innerWidth)<=3&&Math.abs((screen.height||0)-window.innerHeight)<=60;
+ if(app&&full&&/Android/i.test(navigator.userAgent)){if(!top)top=30;if(!bot)bot=48}
+ d.style.setProperty("--sat",top+"px");d.style.setProperty("--sab",bot+"px")}catch(e){}})();
 (() => {
   "use strict";
   const CFG = window.APP_CONFIG || {};

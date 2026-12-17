@@ -338,3 +338,17 @@ Orders tab එකේ ඒක **R…** අංකයක් සහිත negative �
 - **උඩ bar එක phone එකේ පැටලිලා තිබීම:** දැන් logo + නම, භාෂාව, Dark/Light (අයිකනයක් විතරක්), ⎋ (අයිකනයක් විතරක්). Email එක phone එකේ පෙන්නන්නේ නැහැ (desktop එකේ පෙන්නනවා).
 
 > App එක phone එකේ install කරලා තියෙනවා නම් **එක පාරක් internet එක්ක open කරලා වසලා ආයෙත් open කරන්න**.
+
+
+---
+
+## 🆕 Update 8 — Installed app (PWA) layout fix
+
+Phone එකට **install කරපු app එකේ** තිබුණු ප්‍රශ්න:
+- **උඩ bar එක status bar එක යටට** වැටීම (නමේ බාගයක් කැපී යාම).
+- **යටින් තියෙන tab bar එක (POS, Refunds, Orders …) navigation bar එක යටට** වැටීම, ඒ නිසා tabs පෙනුණේ නැහැ.
+
+**හේතුව:** සමහර Android phones වල install කරපු app එක system bars යටට (edge-to-edge) අඳිනවා, ඒත් phone එක "bar එකේ උස" app එකට කියන්නේ නැහැ.
+**විසඳුම:** App එක ඒක හඳුනාගෙන status bar එකට පහළින් සහ navigation bar එකට ඉහළින් ඉඩ තබනවා (phone එක උස කියනවා නම් ඒක, නැත්නම් සුරක්ෂිත අගයක්). Tab bar එක දැන් navigation bar එකට ඉහළින්, "🧾 Charge" bar එක ඒකටත් ඉහළින් පෙනෙනවා. Customer app එකටත් එකම විදිය.
+
+> **අලුත් version එක ගන්න:** Phone එකේ app එක internet එක්ක open කරලා **වසලා (recent apps වලින් swipe කරලා) ආයෙත් open** කරන්න. ඒත් පරණ විදියටම පෙනෙනවා නම් app එක **uninstall කරලා ආයෙත් install** කරන්න.
