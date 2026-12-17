@@ -327,3 +327,14 @@ Orders tab එකේ ඒක **R…** අංකයක් සහිත negative �
 - Customer app **internet නැති වෙලාවේ** අන්තිමට බැලූ menu එක පෙන්නනවා ("📴 offline" රතු bar එකක් සමඟ); order කරන්න internet ඕන බව පෙන්නනවා.
 
 > **ඔයා දැනගන්න ඕන:** App files ඉබේම update වෙන්නේ internet එක්ක open කරපු පසු. අලුත් version එකක් deploy කළාම phone එකේ app එක **එක පාරක් internet එක්ක open කරලා වසලා ආයෙත් open** කරන්න.
+
+
+---
+
+## 🆕 Update 7 — phone screen fixes
+
+- **පිටුව තිරයට වඩා පළල වීම** (දකුණු පැත්ත කැපී යාම): POS එකේ items කොටසේ category pills නිසා layout එක ඇදී තිබුණා → නිවැරදි කළා. දැන් search, categories, item card එක තිරයේ පළලටම ගැළපෙනවා, pills වමට/දකුණට ඇදලා බලන්න පුළුවන්.
+- **උඩ bar එක status bar එක යට වැසී යාම** සහ **යටින් tab bar එක navigation bar එක යට වැසී යාම**: phone එකේ system bars යට අඳින එක නතර කළා (viewport-fit=cover ඉවත් කළා). දැන් app එක status bar එකට පහළින් සහ navigation bar එකට ඉහළින් පෙනෙනවා.
+- **උඩ bar එක phone එකේ පැටලිලා තිබීම:** දැන් logo + නම, භාෂාව, Dark/Light (අයිකනයක් විතරක්), ⎋ (අයිකනයක් විතරක්). Email එක phone එකේ පෙන්නන්නේ නැහැ (desktop එකේ පෙන්නනවා).
+
+> App එක phone එකේ install කරලා තියෙනවා නම් **එක පාරක් internet එක්ක open කරලා වසලා ආයෙත් open කරන්න**.

@@ -97,3 +97,18 @@ img,svg{max-width:100%}
   .tb button,.tb select{max-width:46vw}
 }
 @media(min-width:821px){.tbl{display:none}}
+
+/* ===== phone fixes (page was wider than the screen; header cramped) ===== */
+.g2>*{min-width:0}
+#lp,#cp,#grid,main,.cd{min-width:0;max-width:100%}
+.pills{max-width:100%}
+input,select{max-width:100%}
+.tb{top:0}
+@media(max-width:820px){
+  #clk{display:none}
+  .tb .usr,.tb .lb{display:none}
+  .tb{flex-wrap:nowrap;gap:6px}
+  .tb select{min-width:0;width:auto;max-width:92px;padding:4px 6px}
+  .tb button{padding:4px 10px;flex:none}
+  #sb{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+}

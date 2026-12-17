@@ -85,3 +85,5 @@ header button{padding:4px 8px;min-width:40px;min-height:38px}
 .fab{padding:12px 14px;font-size:14px}
 .row>span,.ln>div{min-width:0;overflow-wrap:anywhere}
 @media(max-width:380px){.brand .nm2 small{display:none}.grid{gap:8px}.ch{padding:7px 12px}.sheet{padding-left:12px;padding-right:12px}}
+
+.wrap,.grid,.card,.sheet,.sl,.pills{min-width:0;max-width:100%}
